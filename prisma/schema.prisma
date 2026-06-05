@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Genre {
+  ACTION
+  COMEDY
+  DRAMA
+  HORROR
+  SCIFI
+  ROMANCE
+  THRILLER
+  DOCUMENTARY
+}
+
+enum ReservationStatus {
+  ACTIVE
+  CANCELLED
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  password     String
+  name         String
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
+  reservations Reservation[]
+}
+
+model Movie {
+  id              String     @id @default(uuid())
+  title           String
+  description     String
+  posterImage     String
+  genre           Genre
+  durationMinutes Int
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  showtimes       Showtime[]
+}
+
+model Showtime {
+  id           String        @id @default(uuid())
+  movieId      String
+  startsAt     DateTime
+  endsAt       DateTime
+  roomNumber   String
+  totalSeats   Int
+  createdAt    DateTime      @default(now())
+  movie        Movie         @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  seats        Seat[]
+  reservations Reservation[]
+}
+
+model Seat {
+  id           String        @id @default(uuid())
+  showtimeId   String
+  seatNumber   String
+  isReserved   Boolean       @default(false)
+  showtime     Showtime      @relation(fields: [showtimeId], references: [id], onDelete: Cascade)
+  reservations Reservation[]
+}
+
+model Reservation {
+  id         String            @id @default(uuid())
+  userId     String
+  showtimeId String
+  seatId     String            @unique
+  status     ReservationStatus @default(ACTIVE)
+  createdAt  DateTime          @default(now())
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  showtime   Showtime          @relation(fields: [showtimeId], references: [id], onDelete: Cascade)
+  seat       Seat              @relation(fields: [seatId], references: [id], onDelete: Cascade)
+}
