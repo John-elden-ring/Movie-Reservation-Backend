@@ -153,3 +153,5 @@ curl -X POST http://localhost:3000/reservations \
   -H "Content-Type: application/json" \
   -d '{"showtimeId":"<showtime_id>","seatId":"<seat_id>"}'
 ```
+
+
